@@ -69,7 +69,25 @@ If your project has its own brand colours, those come first. Chats, calls, pages
 
 **Codex and other agents**
 
-Use a complete checkout of this skill. Give the agent the local path to [SKILL.md](SKILL.md) and the target repository, for example “Follow /path/to/repo-readme/SKILL.md and plan a README for /path/to/project.” After reviewing the plan, send `approved /path/to/plan.md`. A raw GitHub URL alone lacks the local scripts and references. Claude Code supplies the slash command and forked context. Other agents can run both passes in the same conversation.
+1. Clone the whole skill into any folder. A raw GitHub URL alone lacks the local scripts and references.
+
+   ```sh
+   git clone https://github.com/kstomar/repo-readme.git
+   ```
+
+2. Give the agent the local path to [SKILL.md](SKILL.md) and the target repository:
+
+   ```text
+   Follow /path/to/repo-readme/SKILL.md and plan a README for /path/to/project.
+   ```
+
+3. Review the plan, then send the path it gives you:
+
+   ```text
+   approved /path/to/plan.md
+   ```
+
+The slash command and the forked context come from Claude Code. Other agents can run both passes in the same conversation.
 
 **[Claude Code](https://code.claude.com/docs/en/overview)**
 
@@ -102,11 +120,13 @@ If the command is not in the menu, type `/reload-skills`.
 
 ### Approve the plan, or change it
 
-Reply in your own words, for example "yes, but leave out the deploy section". Claude then runs the build pass. You can also start it yourself, with any changes after the path:
+Reply in your own words, for example "yes, but leave out the deploy section". The agent then runs the build pass. In Claude Code you can also start it yourself, with any changes after the path:
 
 ```text
 /repo-readme approved /path/to/plan.md Leave out the deploy section
 ```
+
+In other agents, send the same text without `/repo-readme` in the conversation.
 
 The build writes `README.md` and `assets/readme/`, then reports what it could not verify. Review the result and commit it when you are happy.
 
@@ -166,12 +186,12 @@ The skill has no environment variables, keys or accounts of its own. You can set
 | File | Setting | What it changes | Default |
 |---|---|---|---|
 | `story.json` | `style` | City towers (`pixel`), planets and meteors (`space`) or pulsing traces (`circuit`) | `pixel` |
-| `story.json` | `characters` | `robots`, `astronauts` or `woodland` | `robots` |
+| `story.json` | `characters` | The crew: `robots` (robot, fox, drone), `astronauts` (astronaut, rover, satellite) or `woodland` (bear, rabbit, owl) | `robots` |
 | `story.json` | `speed` | `slow` (25% longer), `normal` or `fast` (25% shorter) | `normal` |
 | `story.json` | `screen.type` | The product screen: `chat`, `call`, `browser`, `editor`, `terminal` or `api` | none, a scoreboard instead |
 | both | `theme.preset` | Ready-made colours: `whatsapp`, `telegram`, `voice`, `web`, `code`, `terminal` or `api` | none |
 | both | `theme.accent` | Highlight colour, as six-digit hex | `#ffb454` |
-| `story.json` | `theme.background` | The dark base colour, as six-digit hex. Sky, buildings, ground and panels are mixed from it and the accent | `#0f1222` |
+| `story.json` | `theme.background` | The dark base colour, as six-digit hex. Sky, buildings, ground and panels are mixed from it and the accent. A shade too light for the white title is refused | `#0f1222` |
 
 ```json
 "theme": { "accent": "#6c8cff", "background": "#101820" }
@@ -216,9 +236,10 @@ rm -rf ~/.claude/skills/repo-readme
 | What you see | What to do |
 |---|---|
 | `git clone` says the destination already exists | The skill is already there. Update it instead |
+| `git pull` says `not a git repository` | The skill was copied, not cloned. Move its folder out of `~/.claude/skills/`, then clone it again |
 | `/repo-readme` is not in the menu | Check that `~/.claude/skills/repo-readme/SKILL.md` exists, then type `/reload-skills` |
 | You approved, but got another plan | The build pass needs `approved` and the path to a plan file that still exists. Temporary folders can be cleared, so approve the new plan |
-| `No module named 'playwright'` | Run step 2 of the [quick start](#quick-start) |
+| `cannot create contact sheet` | Install Playwright and Chromium with the commands in step 2 of the Claude Code [quick start](#quick-start), or run the check without `--sheet` |
 | `Static SVG checks only` | For visual checks, omit `--static` and ensure Playwright and Chromium or Chrome are available |
 | `output needs screen.recorded_from` | Name the real run the output was copied from, or use `note` for your own words |
 | `story.json problems` or `demo.json problems` | Fix the fields listed below the message |
@@ -229,7 +250,7 @@ rm -rf ~/.claude/skills/repo-readme
 
 | Path | What it is |
 |---|---|
-| [SKILL.md](SKILL.md) | The instructions Claude follows |
+| [SKILL.md](SKILL.md) | The instructions the agent follows |
 | [references/](references) | Guides for the README, the story and the terminal demo |
 | [scripts/build_story.py](scripts/build_story.py) | Makes the hero from `story.json` |
 | [scripts/screens.py](scripts/screens.py) | Colour themes and the product screens in the hero |
