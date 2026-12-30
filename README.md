@@ -6,7 +6,7 @@
 
 # repo-readme
 
-**A Claude Code skill that writes a complete README from your code, with an animated pixel-art story and, for tools people type, a terminal demo.**
+**A Claude Code skill that writes a complete README from your code, with an animated pixel-art story that looks like your product and, for tools people type, a terminal demo.**
 
 [What it does](#what-it-does) · [See it in action](#see-it-in-action) · [Quick start](#quick-start) · [How to use](#how-to-use) · [Configuration](#configuration) · [How it works](#how-it-works) · [Update and uninstall](#update-and-uninstall) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing)
 
@@ -43,6 +43,21 @@ One skill, two passes. Nothing is written to your repo until you approve the pla
 
 The demo stops at the typed command. It shows no results, because no session has been recorded for it.
 
+### What your hero will look like
+
+The skill picks the screen that fits your project. The hero at the top of this page uses the terminal.
+
+| Your project | Screen beside the game | Ready-made colours |
+|---|---|---|
+| WhatsApp or Telegram agent | Phone chat with typing dots and ticks | `whatsapp` green, `telegram` blue |
+| Voice agent | Phone call with a timer and live transcript | `voice` violet |
+| Web app or dashboard | Browser page whose statuses change | `web` navy |
+| Library or code tool | Editor whose lines turn from red to green | `code` pink |
+| Command-line tool, plugin or skill | Terminal | `terminal` amber |
+| Backend or webhook service | API requests and responses | `api` teal |
+
+If your project has its own brand colours, those come first. Chats, calls, pages, code and requests use made-up data and are labelled as examples. Terminal output must come from a real run.
+
 ## Quick start
 
 **You need**
@@ -72,7 +87,7 @@ The demo stops at the typed command. It shows no results, because no session has
    /repo-readme
    ```
 
-You should see a short plan: the pitch, the sections, the levels of the story, and questions about anything the repo does not say. Your repo has not changed yet.
+You should see a short plan: the pitch, the sections, the levels of the story, the screen and colours, and questions about anything the repo does not say. Your repo has not changed yet.
 
 If the command is not in the menu, type `/reload-skills`.
 
@@ -103,6 +118,16 @@ python3 scripts/build_terminal.py ~/my-project/assets/readme/demo.json ~/my-proj
 ```
 
 Each command prints the file, its size and the length of the loop. The formats are described in [references/story.md](references/story.md) and [references/terminal.md](references/terminal.md).
+
+### Change the colours or the screen
+
+In the plan, ask for what you want, for example "use our brand orange" or "show a phone chat". Later, edit `theme` in `story.json` and rebuild the hero with the command above:
+
+```json
+"theme": { "preset": "whatsapp" }
+```
+
+Changing `screen.type` also means rewriting the `screen` events of each level, because each screen shows different things. [references/story.md](references/story.md) lists them.
 
 ### List a repo's commands for a demo
 
@@ -154,7 +179,7 @@ The levels in the hero are guards in the scripts:
 | 4. Find a browser | Playwright's own browser does not start | [common.py](scripts/common.py) tries cached Chromium builds, then Google Chrome | It does not install a browser |
 | 5. Clear picture | Text overlaps, is cut off or is hard to read | [check.py](scripts/check.py) tests 48 moments of the loop, and the reduced-motion view | It does not judge the design |
 
-The result is a README with a story hero, a centred header, a terminal demo if people type commands, setup and deploy steps taken from your code, checked local links and a closing thank-you.
+The result is a README with a story hero that looks like your product, a centred header, a terminal demo if people type commands, setup and deploy steps taken from your code, checked local links and a closing thank-you.
 
 ## Update and uninstall
 
