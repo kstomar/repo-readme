@@ -18,11 +18,15 @@ A reader arrives with one question at a time: what is this, can I try it, how do
 | Develop and test | yes | yes | yes |
 | Troubleshooting | yes | if known | yes |
 | Project layout | yes | if large | if large |
-| Contributing, licence | if the files exist | same | same |
+| Contributing | if public and open source, or the file exists | same | same |
+| Licence | if the file exists | same | same |
+| Thank you | yes | yes | yes |
 
 Leave out a section with nothing true to say. If something readers clearly need is missing from the repo, such as deploy steps, say so in the plan instead of inventing it.
 
 ## What each section needs
+
+**Header.** Name, pitch, section links and badges, centred under the hero in one `<div align="center">`. The markup is in `SKILL.md`, step 5. The rest of the README stays left-aligned, because centred paragraphs and lists are hard to read.
 
 **Pitch.** One sentence: what it does, for whom, and what makes it different. No adjectives that need proof.
 
@@ -71,6 +75,21 @@ Find these in compose files, Dockerfiles, CI workflows, Procfile, Capfile, `fly.
 **Develop and test.** Run it locally, run the tests, and what the tests need.
 
 **Troubleshooting.** A table: what you see, what to check. Take problems from the docs, error messages in the code and closed issues. Do not guess.
+
+**Contributing.** Short: how to report a bug or suggest an idea, how to send a change, and a thank-you to people who do. Link to the contributing file if there is one, and to the real issues page if the project has one. Do not invent rules or a review process. A private or closed project gets this section only if it has a contributing file.
+
+**Thank you.** The last thing on the page, after the licence, centred and without a heading. One or two sentences:
+
+```markdown
+<div align="center">
+
+**Thank you for visiting, and to everyone who contributes issues, ideas and pull requests.**
+
+</div>
+```
+
+- For a private or closed project, thank the reader only, and do not invite pull requests.
+- Name a contributor or a project only if git history or a file in the repo proves the contribution. Never publish email addresses from git history.
 
 ## When docs already exist
 

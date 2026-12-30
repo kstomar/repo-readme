@@ -73,7 +73,7 @@ If Playwright or a browser is missing, do not install it: stop and report what i
 
 Read `references/readme.md` first. It says which sections each kind of project needs and what goes in them. In short:
 
-1. Hero, name, one-sentence pitch, links to sections
+1. Hero, then a centred header: name, one-sentence pitch, links to sections, badges
 2. What it does
 3. See it in action: the terminal demo, if there is one, with the same commands in a text table
 4. Quick start
@@ -83,14 +83,29 @@ Read `references/readme.md` first. It says which sections each kind of project n
 8. Deploy, then backup and update
 9. Troubleshooting
 10. Develop and test, layout, contributing, licence
+11. A centred thank-you to readers and contributors, always last
 
 Someone who has never seen the project should be able to install, use and deploy it from the README alone. Badges only for things that exist: a CI workflow, a licence file, a published package.
 
-Hero markup:
+Hero and header markup. Keep the blank lines inside the `div`, because GitHub needs them to read the Markdown:
 
-```html
-<img src="assets/readme/hero.svg" width="1200" alt="The story in one or two sentences" />
+```markdown
+<p align="center">
+  <img src="assets/readme/hero.svg" width="1200" alt="The story in one or two sentences" />
+</p>
+
+<div align="center">
+
+# Project Name
+
+**One-sentence pitch.**
+
+[Quick start](#quick-start) · [How to use](#how-to-use)
+
+</div>
 ```
+
+Badges, if any, go on their own line after the links. Without a hero, start at the `div`.
 
 For readers who prefer reduced motion, the SVG shows its final scene without moving.
 

@@ -2,13 +2,17 @@
   <img src="assets/readme/hero.svg" width="1200" alt="Pixel-art game: a robot, a fox and a drone carry a README draft past unrecorded output, unexplained keys, dead links, a missing browser and clashing text. It ends as a README with an animated hero, a terminal demo and checked links." />
 </p>
 
+<div align="center">
+
 # repo-readme
 
-A Claude Code skill that writes a complete README from your code, with an animated pixel-art story and, for tools people type, a terminal demo.
+**A Claude Code skill that writes a complete README from your code, with an animated pixel-art story and, for tools people type, a terminal demo.**
+
+[What it does](#what-it-does) · [See it in action](#see-it-in-action) · [Quick start](#quick-start) · [How to use](#how-to-use) · [Configuration](#configuration) · [How it works](#how-it-works) · [Update and uninstall](#update-and-uninstall) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing)
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-[What it does](#what-it-does) · [See it in action](#see-it-in-action) · [Quick start](#quick-start) · [How to use](#how-to-use) · [Configuration](#configuration) · [How it works](#how-it-works) · [Update and uninstall](#update-and-uninstall) · [Troubleshooting](#troubleshooting)
+</div>
 
 ## What it does
 
@@ -17,6 +21,7 @@ A Claude Code skill that writes a complete README from your code, with an animat
 - **Shows a story.** The hero is a small game about real problems your code solves. Each level names the file that solves its problem.
 - **Shows the commands.** Plugins, skills and command-line tools also get an animated terminal demo.
 - **Explains each setting.** For every required environment variable, the skill tells Claude to say how to generate it or where to get it.
+- **Opens and closes well.** The name, pitch and links are centred under the hero. The page ends with a thank-you to readers and, for open-source projects, contributors.
 - **Asks first.** You see a plan before anything is written to your repo. Committing and pushing are left to you.
 
 Both animations are SVG files that play inside GitHub. Readers who prefer reduced motion see the final scene without movement.
@@ -147,7 +152,7 @@ The levels in the hero are guards in the scripts:
 | 4. Find a browser | Playwright's own browser does not start | [common.py](scripts/common.py) tries cached Chromium builds, then Google Chrome | It does not install a browser |
 | 5. Clear picture | Text overlaps or is cut off | [check.py](scripts/check.py) tests 48 moments of the loop, and the reduced-motion view | It does not judge the design |
 
-The result is a README with a story hero, a terminal demo if people type commands, setup and deploy steps taken from your code, and checked local links.
+The result is a README with a story hero, a centred header, a terminal demo if people type commands, setup and deploy steps taken from your code, checked local links and a closing thank-you.
 
 ## Update and uninstall
 
@@ -203,6 +208,18 @@ python3 scripts/check.py README.md
 
 The two build scripts use only Python's standard library.
 
+## Contributing
+
+Found a bug or have an idea? [Open an issue](https://github.com/kstomar/repo-readme/issues). For a fix, send a pull request, and run the checks in [Develop and test](#develop-and-test) first.
+
+Thank you to everyone who takes the time to contribute.
+
 ## Licence
 
 [MIT](LICENSE)
+
+<div align="center">
+
+**Thank you for visiting, and to everyone who contributes issues, ideas and pull requests.**
+
+</div>
