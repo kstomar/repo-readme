@@ -1,5 +1,5 @@
 {
-  "eyebrow": "Claude Code skill",
+  "eyebrow": "Coding agent skill",
   "title": "repo-readme",
   "tagline": "A README written from your code. With a hero that plays.",
   "alt": "Pixel-art game beside a terminal: a robot, a fox and a drone carry a README draft past unrecorded output, dead links, unexplained keys, a missing browser and clashing text, while the terminal shows the skill's own checks. It ends as a README with an animated hero, a terminal demo and checked links.",
@@ -48,7 +48,7 @@
     "cards": [
       {"title": "Story hero", "sub": "animated SVG"},
       {"title": "Terminal demo", "sub": "for tools and skills"},
-      {"title": "Setup and deploy", "sub": "from your own code"},
+      {"title": "Setup steps", "sub": "from your own code"},
       {"title": "Links checked", "sub": "local files and anchors"}
     ]
   }
