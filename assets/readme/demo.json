@@ -3,6 +3,7 @@
   "about": "Claude Code skill: a README with a story hero and a terminal demo",
   "folder": "~/my-project",
   "alt": "Animated terminal demo of the repo-readme skill: a table of the three ways to run it, followed by /repo-readme being typed at the Claude Code prompt",
+  "theme": { "preset": "terminal" },
   "events": [
     { "say": "One skill, two passes. Nothing is written to your repo until you approve the plan." },
     { "table": { "columns": ["You type", "What it does"], "rows": [

@@ -2,52 +2,54 @@
   "eyebrow": "Claude Code skill",
   "title": "repo-readme",
   "tagline": "A README written from your code. With a hero that plays.",
-  "alt": "Pixel-art game: a robot, a fox and a drone carry a README draft past unrecorded output, unexplained keys, dead links, a missing browser and clashing text. It ends as a README with an animated hero, a terminal demo and checked links.",
-  "score": { "label": "Your README", "start": "Draft" },
+  "alt": "Pixel-art game beside a terminal: a robot, a fox and a drone carry a README draft past unrecorded output, dead links, unexplained keys, a missing browser and clashing text, while the terminal shows the skill's own checks. It ends as a README with an animated hero, a terminal demo and checked links.",
+  "theme": {"preset": "terminal"},
+  "screen": {"type": "terminal", "title": "Terminal", "recorded_from": "the scripts run in a temporary copy of this repo on 30 December 2026, one long line shortened"},
+  "score": {"label": "Your README", "start": "Draft"},
   "levels": [
     {
       "name": "REAL OUTPUT", "hint": "Demos name their run",
       "obstacle": "impostor", "action": "scan",
       "problem": "Fake output", "move": "Source scan",
-      "panel": { "title": "demo.json", "before": "✗ no recorded_from", "after": "✓ run is named" },
-      "fix": "Unsourced demo refused", "source": "build_terminal.py", "status": "Sourced"
-    },
-    {
-      "name": "EXPLAIN KEYS", "hint": "No mystery settings",
-      "obstacle": "gate",
-      "problem": "Mystery key", "move": "Compose check",
-      "panel": { "title": "docker-compose.yml", "before": "✗ key not explained", "after": "✓ key in README" },
-      "fix": "Required keys covered", "source": "check.py", "status": "Explained"
+      "fix": "Unsourced demo refused", "source": "build_terminal.py", "status": "Sourced",
+      "screen": {"before": [{"command": "python3 scripts/build_terminal.py demo.json x.svg"}], "after": [{"output": "event 4: what follows a command must be copied from a real run…", "tone": "bad"}]}
     },
     {
       "name": "LIVE LINKS", "hint": "Files and anchors exist",
       "obstacle": "slime", "count": 2, "action": "stomp",
       "problem": "Dead links", "move": "Link stomp",
-      "panel": { "title": "README.md", "before": "✗ missing file", "after": "✓ 0 problem(s)" },
-      "fix": "Local links checked", "source": "check.py", "status": "Linked"
+      "fix": "Local links checked", "source": "check.py", "status": "Linked",
+      "screen": {"before": [{"command": "python3 scripts/check.py README.md"}], "after": [{"output": "PROBLEM missing file: docs/setup.md", "tone": "bad"}]}
+    },
+    {
+      "name": "EXPLAIN KEYS", "hint": "No mystery settings",
+      "obstacle": "gate",
+      "problem": "Mystery key", "move": "Compose check",
+      "fix": "Required keys covered", "source": "check.py", "status": "Explained",
+      "screen": {"after": [{"output": "PROBLEM required variable is not explained: API_KEY", "tone": "bad"}, {"output": "README.md: 2 problem(s)"}]}
     },
     {
       "name": "FIND A BROWSER", "hint": "Three places to look",
       "obstacle": "gap",
       "problem": "No browser", "move": "Fallback bridge",
-      "panel": { "title": "launch()", "before": "✗ default won't start", "after": "✓ cached or Chrome" },
-      "fix": "Next browser tried", "source": "common.py", "status": "Rendered"
+      "fix": "Next browser tried", "source": "common.py", "status": "Rendered",
+      "screen": {"after": [{"note": "tries Playwright's browser, then cached Chromium, then Chrome"}]}
     },
     {
       "name": "CLEAR PICTURE", "hint": "48 moments checked",
       "obstacle": "storm", "action": "zap",
       "problem": "Text clash", "move": "Overlap zap",
-      "panel": { "title": "hero.svg", "before": "✗ overlap, clipped", "after": "✓ readable text" },
-      "fix": "Whole loop checked", "source": "check.py", "status": "Ready"
+      "fix": "Whole loop checked", "source": "check.py", "status": "Ready",
+      "screen": {"before": [{"command": "python3 scripts/check.py demo.svg"}], "after": [{"output": "demo.svg: 0 problem(s)", "tone": "good"}]}
     }
   ],
   "finale": {
     "label": "README ready",
     "cards": [
-      { "title": "Story hero", "sub": "animated SVG" },
-      { "title": "Terminal demo", "sub": "for tools and skills" },
-      { "title": "Setup and deploy", "sub": "from your own code" },
-      { "title": "Links checked", "sub": "local files and anchors" }
+      {"title": "Story hero", "sub": "animated SVG"},
+      {"title": "Terminal demo", "sub": "for tools and skills"},
+      {"title": "Setup and deploy", "sub": "from your own code"},
+      {"title": "Links checked", "sub": "local files and anchors"}
     ]
   }
 }

@@ -10,7 +10,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-from screens import chat, palette, screen_problems, theme_problems
+from screens import SCREENS, WINDOW, draw_screen, palette, screen_problems, theme_problems
 
 W, H, LEVEL, EDGE, SPOT = 1200, 460, 640, 120, 540  # EDGE: where a level's step up starts. SPOT: where its obstacle stands.
 WALK, HOLD, START, FINALE, GROUND, RISE = 1.7, 3.1, 1.7, 6.5, 362, 14
@@ -211,6 +211,8 @@ def build(story):
     validate(story)
     theme, screen = palette(story.get("theme", {})), story.get("screen")
     accent, levels, n = theme["accent"], story["levels"], len(story["levels"])
+    place = SCREENS[screen["type"]] if screen else None  # where the device stands
+    behind = place[0] + place[2] / 2 if screen else 0
     dice = random.Random(story["title"])
     holds = [START + i * (WALK + HOLD) for i in range(n)]
     last_walk = WALK * (LEVEL + 180) / LEVEL
@@ -299,7 +301,7 @@ def build(story):
             world.append(time.show(lamp(BAD), None, win) + time.show(lamp(GOOD), win, None) + time.show(f'<g transform="translate(0 {top - 142})">{label}</g>', None, win))
 
         if screen and i:  # appears while hidden behind the device, so no cut-off piece shows beside it
-            world[mark:] = [time.show("".join(world[mark:]), passes(x, 1054), None)]
+            world[mark:] = [time.show("".join(world[mark:]), passes(x, behind), None)]
 
         # Attack effects
         action = level.get("action")
@@ -335,7 +337,7 @@ def build(story):
     top = ground[n]
     world.append(rect(podium, top - 24, 380, 24, GOLD) + rect(podium, top - 24, 380, 5, "#ffe49a") + rect(podium, top - 5, 380, 5, "#c98f12"))
     sign = pixel(story["finale"].get("label", "Done"), podium + 190, top - 17, 2, "#5b3d00", "middle")
-    world.append(time.show(sign, passes(podium + 190, 1054), None) if screen else sign)
+    world.append(time.show(sign, passes(podium + 190, behind), None) if screen else sign)
     pole = podium + 330
     world.append(rect(pole, top - 134, 5, 110, "#dfe3ff"))
     world.append(time.wrap(f'<g class="flag">{rect(pole + 5, top - 132, 44, 28, GOOD)}{rect(pole + 5, top - 111, 44, 7, "#3aa677")}</g>', "transform",
@@ -346,7 +348,7 @@ def build(story):
         world.append("<g class='confetti'>" + time.show(time.wrap(bit, "transform", [(done + .3 + delay, (0, 0)), (done + 2.2 + delay, (dice.randint(-40, 40), 144))]), done + .3 + delay, done + 2.0 + delay) + "</g>")
     cards = story["finale"]["cards"]
     for k, item in enumerate(cards):
-        cx, cy = (538 + k % 2 * 196, 118 + k // 2 * 56) if screen else (580 + k % 3 * 200, (142 if len(cards) > 3 else 170) + k // 3 * 58)
+        cx, cy = (592, 92 + k * 52) if place == WINDOW else (538 + k % 2 * 196, 118 + k // 2 * 56) if screen else (580 + k % 3 * 200, (142 if len(cards) > 3 else 170) + k // 3 * 58)
         content = (rect(cx, cy, 188, 48, "#ffffff") + rect(cx, cy, 5, 48, (GOOD, "#6c8cff", accent, "#ff6fa8", "#38c9b8", "#9a6bff")[k])
                    + words(item["title"], cx + 18, cy + 21, 14, "#12162e", 800) + words(item["sub"], cx + 18, cy + 38, 12, "#5a628f", 500))
         hud.append(time.pop(content, cx + 94, cy + 24, done + .9 + k * .28))
@@ -421,7 +423,7 @@ def build(story):
     for i in range(n):
         bar = bar_x + i * (gap + bar_gap)
         hud.append(rect(bar, bar_y, gap, 10, theme["empty"]) + time.show(rect(bar, bar_y, gap, 10, GOOD), holds[i] + 1.75, None))
-    device = chat(story, holds, time, theme, words) if screen else ""
+    device = draw_screen(story, holds, time, theme, words) if screen else ""
 
     title = (pixel(story.get("eyebrow", ""), 42, 34, 2, accent) + words(story["title"], 40, 86, 42, "#ffffff", 800)
              + words(story["tagline"], 42, 114, 17, theme["soft"], 600))

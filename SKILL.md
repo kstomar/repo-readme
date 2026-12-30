@@ -38,6 +38,7 @@ Save it as `plan.md` in a new temp folder (`mktemp -d`), with the draft `story.j
 - the one-sentence pitch
 - the README sections you will write, and which existing content is kept, moved or dropped
 - the story: what travels, each level with its problem and source file, and the finale cards
+- the look: which product screen, which colours, and where the colours come from
 - the terminal demo, if any: the commands shown, and where each piece of output was recorded
 - the files that will be written: `README.md` and `assets/readme/*`
 - facts the build pass needs, each with the file that proves it: requirements, versions, commands, settings, ports, deploy steps, and for each environment variable how its value is made or obtained
@@ -50,6 +51,8 @@ An existing README is the user's work, so carry its facts over and never drop co
 Read `references/story.md` for the format and how to find a story. A robot, a fox and a drone carry one thing the project handles through several levels, and each level is a real problem that the code solves.
 
 A diagram informs, but a story makes a visitor stop and watch. It only works if it is true, so every level names the file that solves its problem. If the project has fewer than two such problems, skip the hero and say so in the plan.
+
+**Make it look like the product.** Give the story a `screen` that resembles what users see: a phone chat for a WhatsApp agent, a call for a voice agent, a browser for a web app, an editor, a terminal or API requests. Set a `theme` from the project's own brand colours, else its platform, else its kind. Two different projects should never get the same-looking hero.
 
 **Is it a plugin, a skill or a command-line tool?** Then also make a terminal demo, because visitors want to see what they will type and what comes back. Signs: `.claude-plugin/`, `commands/*.md`, `SKILL.md`, a `bin` entry or an argument parser. Read `references/terminal.md`. The demo can stand alone when the project has no story. Other repos do not need one.
 
@@ -65,7 +68,7 @@ python3 scripts/build_terminal.py <repo>/assets/readme/demo.json <repo>/assets/r
 python3 scripts/check.py <repo>/assets/readme/hero.svg --sheet sheet.png   # and demo.svg
 ```
 
-Put the contact sheet in a temp folder, not the repo. **Open it and look at it.** The checker finds clipped and overlapping text, but not an ugly or misleading picture.
+Put the contact sheet in a temp folder, not the repo. **Open it and look at it.** The checker finds clipped, overlapping and low-contrast text, but not an ugly or misleading picture.
 
 If Playwright or a browser is missing, do not install it: stop and report what is needed, so the user can decide.
 

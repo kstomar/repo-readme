@@ -37,7 +37,7 @@ Keep the table to about 10 rows. Shorten long skill descriptions to what the com
 | `output` | Printed lines. Lines starting with ✓ or ✗ turn green or red |
 | `tree` | `{ "title": "Running 3 agents", "items": [["name", "what it does"]] }` |
 
-`theme.accent` is optional.
+`theme` is optional. Give it the same preset or `accent` as the story, so the two visuals match.
 
 ## What follows a command must be real
 

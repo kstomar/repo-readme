@@ -13,7 +13,8 @@ import textwrap
 from html import escape
 from pathlib import Path
 
-from build_story import ROBOT, LEGS, THEME, Timeline, sprite
+from build_story import ROBOT, LEGS, Timeline, sprite
+from screens import palette
 
 W, H, LINE, CHAR, LEFT, COLUMNS = 1040, 640, 22, 9, 30, 108
 TOP, BOTTOM = 140, H - 104  # the part of the window where output appears
@@ -84,7 +85,7 @@ def text(value, column, y, color="text", weight=400):
 
 def build(demo):
     validate(demo)
-    accent = (THEME | demo.get("theme", {}))["accent"]
+    accent = palette(demo.get("theme", {}))["accent"]
     lines, prompts, spins = [], [], []  # lines: (time, row, svg). prompts: (typing start, enter time, text, menu)
     now, row = .9, 0
 

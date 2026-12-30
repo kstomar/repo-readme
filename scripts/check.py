@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check README visuals.
 
-Usage: check.py file.svg --sheet sheet.png    text overlap and clipping through the whole loop, plus a contact sheet
+Usage: check.py file.svg --sheet sheet.png    text overlap, clipping and contrast through the whole loop, plus a contact sheet
        check.py README.md                     local links, images and scripts exist, images have alt text,
                                               variables the compose file requires are mentioned
 """

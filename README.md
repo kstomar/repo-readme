@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/hero.svg" width="1200" alt="Pixel-art game: a robot, a fox and a drone carry a README draft past unrecorded output, unexplained keys, dead links, a missing browser and clashing text. It ends as a README with an animated hero, a terminal demo and checked links." />
+  <img src="assets/readme/hero.svg" width="1200" alt="Pixel-art game beside a terminal: a robot, a fox and a drone carry a README draft past unrecorded output, dead links, unexplained keys, a missing browser and clashing text, while the terminal shows the skill's own checks. It ends as a README with an animated hero, a terminal demo and checked links." />
 </p>
 
 <div align="center">
@@ -19,6 +19,7 @@
 - **Explains your project to a stranger.** The README covers what it does, how to install, use, configure, deploy and update it, and what to do when it breaks.
 - **Starts from the code.** Claude reads the manifests, entry points, routes and compose file. If your old README disagrees with the code, it tells you.
 - **Shows a story.** The hero is a small game about real problems your code solves. Each level names the file that solves its problem.
+- **Looks like your product.** Beside the game stands a phone chat, a call, a browser, an editor, a terminal or API requests, in your project's colours. A WhatsApp agent gets a green chat.
 - **Shows the commands.** Plugins, skills and command-line tools also get an animated terminal demo.
 - **Explains each setting.** For every required environment variable, the skill tells Claude to say how to generate it or where to get it.
 - **Opens and closes well.** The name, pitch and links are centred under the hero. The page ends with a thank-you to readers and, for open-source projects, contributors.
@@ -122,19 +123,20 @@ A clean file ends with `0 problem(s)`. `--sheet` saves a picture of several mome
 
 ## Configuration
 
-The skill has no environment variables, keys or accounts of its own. You can set the colours of each animation, as six-digit hex:
+The skill has no environment variables, keys or accounts of its own. You can set the look of each animation:
 
 | File | Setting | What it changes | Default |
 |---|---|---|---|
-| `story.json` | `theme.accent` | Highlight colour | `#ffb454` |
-| `story.json` | `theme.background` | Sky colour | `#0f1222` |
-| `demo.json` | `theme.accent` | Cursor and marker colour | `#ffb454` |
+| `story.json` | `screen.type` | The product screen: `chat`, `call`, `browser`, `editor`, `terminal` or `api` | none, a scoreboard instead |
+| both | `theme.preset` | Ready-made colours: `whatsapp`, `telegram`, `voice`, `web`, `code`, `terminal` or `api` | none |
+| both | `theme.accent` | Highlight colour, as six-digit hex | `#ffb454` |
+| `story.json` | `theme.background` | The dark base colour, as six-digit hex. Sky, buildings, ground and panels are mixed from it and the accent | `#0f1222` |
 
 ```json
 "theme": { "accent": "#6c8cff", "background": "#101820" }
 ```
 
-A story has 2 to 6 levels and 2 to 6 final cards. A command menu in the demo shows up to 5 commands. Rebuild the SVG after a change.
+A story has 2 to 6 levels and 2 to 6 final cards, or up to 4 cards beside a browser, editor, terminal or API screen. What each screen can show is described in [references/story.md](references/story.md). A command menu in the demo shows up to 5 commands. Rebuild the SVG after a change.
 
 ## How it works
 
@@ -147,10 +149,10 @@ The levels in the hero are guards in the scripts:
 | Level | Problem | What the script does | Limit |
 |---|---|---|---|
 | 1. Real output | A demo shows results nobody recorded | [build_terminal.py](scripts/build_terminal.py) refuses anything after a typed command unless `recorded_from` names the run | It cannot tell whether that run is genuine |
-| 2. Explain keys | The compose file needs a variable the README never mentions | [check.py](scripts/check.py) reports it | Covers only variables written as `${NAME:?...}` or `${NAME?...}`, and only checks that the name appears |
-| 3. Live links | Links to missing files or headings | [check.py](scripts/check.py) reports them | External links are not checked |
+| 2. Live links | Links to missing files or headings | [check.py](scripts/check.py) reports them | External links are not checked |
+| 3. Explain keys | The compose file needs a variable the README never mentions | [check.py](scripts/check.py) reports it | Covers only variables written as `${NAME:?...}` or `${NAME?...}`, and only checks that the name appears |
 | 4. Find a browser | Playwright's own browser does not start | [common.py](scripts/common.py) tries cached Chromium builds, then Google Chrome | It does not install a browser |
-| 5. Clear picture | Text overlaps or is cut off | [check.py](scripts/check.py) tests 48 moments of the loop, and the reduced-motion view | It does not judge the design |
+| 5. Clear picture | Text overlaps, is cut off or is hard to read | [check.py](scripts/check.py) tests 48 moments of the loop, and the reduced-motion view | It does not judge the design |
 
 The result is a README with a story hero, a centred header, a terminal demo if people type commands, setup and deploy steps taken from your code, checked local links and a closing thank-you.
 
@@ -178,6 +180,7 @@ rm -rf ~/.claude/skills/repo-readme
 | `No module named 'playwright'` | Run step 2 of the [quick start](#quick-start) |
 | `No usable Chromium` | Run `python3 -m playwright install chromium`, or install Google Chrome |
 | `TypeError: unsupported operand type(s) for \|` | Your Python is older than 3.9 |
+| `output needs screen.recorded_from` | Name the real run the output was copied from, or use `note` for your own words |
 | `story.json problems` or `demo.json problems` | Fix the fields listed below the message |
 | `remove 'found' once you have chosen what to show` | Delete the `found` list from `demo.json` |
 | Lines starting with `PROBLEM` | Each line names one thing to fix. Run the check again afterwards |
@@ -189,6 +192,7 @@ rm -rf ~/.claude/skills/repo-readme
 | [SKILL.md](SKILL.md) | The instructions Claude follows |
 | [references/](references) | Guides for the README, the story and the terminal demo |
 | [scripts/build_story.py](scripts/build_story.py) | Makes the hero from `story.json` |
+| [scripts/screens.py](scripts/screens.py) | Colour themes and the product screens in the hero |
 | [scripts/build_terminal.py](scripts/build_terminal.py) | Makes the terminal demo from `demo.json` |
 | [scripts/check.py](scripts/check.py) | Checks SVGs and READMEs |
 | [scripts/common.py](scripts/common.py) | Browser lookup, text check and contact sheet |
@@ -206,7 +210,7 @@ python3 scripts/check.py assets/readme/demo.svg --sheet /tmp/demo.png
 python3 scripts/check.py README.md
 ```
 
-The two build scripts use only Python's standard library.
+The build scripts use only Python's standard library.
 
 ## Contributing
 
