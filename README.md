@@ -1,0 +1,208 @@
+<p align="center">
+  <img src="assets/readme/hero.svg" width="1200" alt="Pixel-art game: a robot, a fox and a drone carry a README draft past unrecorded output, unexplained keys, dead links, a missing browser and clashing text. It ends as a README with an animated hero, a terminal demo and checked links." />
+</p>
+
+# repo-readme
+
+A Claude Code skill that writes a complete README from your code, with an animated pixel-art story and, for tools people type, a terminal demo.
+
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
+[What it does](#what-it-does) · [See it in action](#see-it-in-action) · [Quick start](#quick-start) · [How to use](#how-to-use) · [Configuration](#configuration) · [How it works](#how-it-works) · [Update and uninstall](#update-and-uninstall) · [Troubleshooting](#troubleshooting)
+
+## What it does
+
+- **Explains your project to a stranger.** The README covers what it does, how to install, use, configure, deploy and update it, and what to do when it breaks.
+- **Starts from the code.** Claude reads the manifests, entry points, routes and compose file. If your old README disagrees with the code, it tells you.
+- **Shows a story.** The hero is a small game about real problems your code solves. Each level names the file that solves its problem.
+- **Shows the commands.** Plugins, skills and command-line tools also get an animated terminal demo.
+- **Explains each setting.** For every required environment variable, the skill tells Claude to say how to generate it or where to get it.
+- **Asks first.** You see a plan before anything is written to your repo. Committing and pushing are left to you.
+
+Both animations are SVG files that play inside GitHub. Readers who prefer reduced motion see the final scene without movement.
+
+## See it in action
+
+<p align="center">
+  <img src="assets/readme/demo.svg" width="900" alt="Animated terminal demo of the repo-readme skill: a table of the three ways to run it, followed by /repo-readme being typed at the Claude Code prompt" />
+</p>
+
+One skill, two passes. Nothing is written to your repo until you approve the plan.
+
+| You type | What it does |
+|---|---|
+| `/repo-readme` | Plan a README for the repo in the current folder |
+| `/repo-readme <repo path>` | Plan a README for another repo |
+| `/repo-readme approved <plan.md>` | Build the approved plan: `README.md` and `assets/readme/` |
+
+The demo stops at the typed command. It shows no results, because no session has been recorded for it.
+
+## Quick start
+
+**You need**
+
+- [Claude Code](https://code.claude.com/docs/en/overview) and git
+- Python 3.9 or later
+- Playwright for Python, with Chromium or Google Chrome. It is used only to check the SVGs
+
+1. Install the skill for all your projects:
+
+   ```sh
+   git clone https://github.com/kstomar/repo-readme.git ~/.claude/skills/repo-readme
+   ```
+
+   To install it for one project only, clone it into `.claude/skills/repo-readme` inside that project.
+
+2. Install the browser used by the checks, if you do not have it:
+
+   ```sh
+   python3 -m pip install playwright
+   python3 -m playwright install chromium
+   ```
+
+3. Open Claude Code in the repo that needs a README, and type:
+
+   ```text
+   /repo-readme
+   ```
+
+You should see a short plan: the pitch, the sections, the levels of the story, and questions about anything the repo does not say. Your repo has not changed yet.
+
+If the command is not in the menu, type `/reload-skills`.
+
+## How to use
+
+### Approve the plan, or change it
+
+Reply in your own words, for example "yes, but leave out the deploy section". Claude then runs the build pass. You can also start it yourself, with any changes after the path:
+
+```text
+/repo-readme approved /path/to/plan.md Leave out the deploy section
+```
+
+The build writes `README.md` and `assets/readme/`, then reports what it could not verify. Review the result and commit it when you are happy.
+
+### Refresh an existing README
+
+Run `/repo-readme` again. The plan lists what is kept, moved or dropped from the README you have, so check that part before you approve.
+
+### Change the story or the demo by hand
+
+The text of each animation is in `assets/readme/story.json` and `assets/readme/demo.json` in your repo. Edit the file, then rebuild the SVG from the skill's folder:
+
+```sh
+cd ~/.claude/skills/repo-readme
+python3 scripts/build_story.py ~/my-project/assets/readme/story.json ~/my-project/assets/readme/hero.svg
+python3 scripts/build_terminal.py ~/my-project/assets/readme/demo.json ~/my-project/assets/readme/demo.svg
+```
+
+Each command prints the file, its size and the length of the loop. The formats are described in [references/story.md](references/story.md) and [references/terminal.md](references/terminal.md).
+
+### List a repo's commands for a demo
+
+```sh
+python3 scripts/build_terminal.py --scan ~/my-project
+```
+
+This prints a draft `demo.json` with the commands and skills found in files tracked by git. Fill in the empty fields and delete `found` before you build it.
+
+### Run the checks by hand
+
+```sh
+python3 scripts/check.py ~/my-project/README.md
+python3 scripts/check.py ~/my-project/assets/readme/hero.svg --sheet /tmp/hero.png
+```
+
+A clean file ends with `0 problem(s)`. `--sheet` saves a picture of several moments in the animation. Open it, because the check cannot tell whether a picture is ugly or misleading.
+
+## Configuration
+
+The skill has no environment variables, keys or accounts of its own. You can set the colours of each animation, as six-digit hex:
+
+| File | Setting | What it changes | Default |
+|---|---|---|---|
+| `story.json` | `theme.accent` | Highlight colour | `#ffb454` |
+| `story.json` | `theme.background` | Sky colour | `#0f1222` |
+| `demo.json` | `theme.accent` | Cursor and marker colour | `#ffb454` |
+
+```json
+"theme": { "accent": "#6c8cff", "background": "#101820" }
+```
+
+A story has 2 to 6 levels and 2 to 6 final cards. A command menu in the demo shows up to 5 commands. Rebuild the SVG after a change.
+
+## How it works
+
+1. **Plan pass.** Claude reads your repo in a separate context and saves a plan in a temporary folder. It writes nothing in your repo.
+2. **Your decision.** You approve the plan or ask for changes.
+3. **Build pass.** Claude builds the SVGs, writes the README and runs the checks.
+
+The levels in the hero are guards in the scripts:
+
+| Level | Problem | What the script does | Limit |
+|---|---|---|---|
+| 1. Real output | A demo shows results nobody recorded | [build_terminal.py](scripts/build_terminal.py) refuses anything after a typed command unless `recorded_from` names the run | It cannot tell whether that run is genuine |
+| 2. Explain keys | The compose file needs a variable the README never mentions | [check.py](scripts/check.py) reports it | Covers only variables written as `${NAME:?...}` or `${NAME?...}`, and only checks that the name appears |
+| 3. Live links | Links to missing files or headings | [check.py](scripts/check.py) reports them | External links are not checked |
+| 4. Find a browser | Playwright's own browser does not start | [common.py](scripts/common.py) tries cached Chromium builds, then Google Chrome | It does not install a browser |
+| 5. Clear picture | Text overlaps or is cut off | [check.py](scripts/check.py) tests 48 moments of the loop, and the reduced-motion view | It does not judge the design |
+
+The result is a README with a story hero, a terminal demo if people type commands, setup and deploy steps taken from your code, and checked local links.
+
+## Update and uninstall
+
+Update a personal install:
+
+```sh
+git -C ~/.claude/skills/repo-readme pull
+```
+
+**Warning:** uninstalling deletes the skill's folder, including any changes you made in it. READMEs and images already in your repos stay.
+
+```sh
+rm -rf ~/.claude/skills/repo-readme
+```
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| `git clone` says the destination already exists | The skill is already there. Update it instead |
+| `/repo-readme` is not in the menu | Check that `~/.claude/skills/repo-readme/SKILL.md` exists, then type `/reload-skills` |
+| You approved, but got another plan | The build pass needs `approved` and the path to a plan file that still exists. Temporary folders can be cleared, so approve the new plan |
+| `No module named 'playwright'` | Run step 2 of the [quick start](#quick-start) |
+| `No usable Chromium` | Run `python3 -m playwright install chromium`, or install Google Chrome |
+| `TypeError: unsupported operand type(s) for \|` | Your Python is older than 3.9 |
+| `story.json problems` or `demo.json problems` | Fix the fields listed below the message |
+| `remove 'found' once you have chosen what to show` | Delete the `found` list from `demo.json` |
+| Lines starting with `PROBLEM` | Each line names one thing to fix. Run the check again afterwards |
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| [SKILL.md](SKILL.md) | The instructions Claude follows |
+| [references/](references) | Guides for the README, the story and the terminal demo |
+| [scripts/build_story.py](scripts/build_story.py) | Makes the hero from `story.json` |
+| [scripts/build_terminal.py](scripts/build_terminal.py) | Makes the terminal demo from `demo.json` |
+| [scripts/check.py](scripts/check.py) | Checks SVGs and READMEs |
+| [scripts/common.py](scripts/common.py) | Browser lookup, text check and contact sheet |
+| [assets/readme/](assets/readme) | The visuals on this page, and their sources |
+
+## Develop and test
+
+There are no automated tests. After changing a script, rebuild this page's visuals from the repo root and check them:
+
+```sh
+python3 scripts/build_story.py assets/readme/story.json assets/readme/hero.svg
+python3 scripts/build_terminal.py assets/readme/demo.json assets/readme/demo.svg
+python3 scripts/check.py assets/readme/hero.svg --sheet /tmp/hero.png
+python3 scripts/check.py assets/readme/demo.svg --sheet /tmp/demo.png
+python3 scripts/check.py README.md
+```
+
+The two build scripts use only Python's standard library.
+
+## Licence
+
+[MIT](LICENSE)

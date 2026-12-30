@@ -1,0 +1,17 @@
+{
+  "name": "repo-readme",
+  "about": "Claude Code skill: a README with a story hero and a terminal demo",
+  "folder": "~/my-project",
+  "alt": "Animated terminal demo of the repo-readme skill: a table of the three ways to run it, followed by /repo-readme being typed at the Claude Code prompt",
+  "events": [
+    { "say": "One skill, two passes. Nothing is written to your repo until you approve the plan." },
+    { "table": { "columns": ["You type", "What it does"], "rows": [
+      ["/repo-readme", "Plan a README for the repo in the current folder"],
+      ["/repo-readme <repo path>", "Plan a README for another repo"],
+      ["/repo-readme approved <plan.md>", "Build the approved plan: README.md and assets/readme/"]
+    ] } },
+    { "type": "/repo-readme", "menu": [
+      { "name": "/repo-readme", "description": "Write or refresh a README with a story hero and a terminal demo" }
+    ] }
+  ]
+}
