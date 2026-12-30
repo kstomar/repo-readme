@@ -42,9 +42,10 @@ def contrast(first, second):
 
 def palette(theme):
     """Every scenery colour, worked out from the accent and background. Without either, the original night city."""
-    chosen = PRESETS.get(theme.get("preset"), {}) | {k: v for k, v in theme.items() if k != "preset"}
+    chosen = PRESETS.get(theme.get("preset"), {}).copy()
+    chosen.update({k: v for k, v in theme.items() if k != "preset"})
     if "background" not in chosen:
-        return DEFAULT | chosen
+        return {**DEFAULT, **chosen}
     back, accent = chosen["background"], chosen.get("accent", DEFAULT["accent"])
     dark = mix(back, "#000000", .5)
     grey = mix("#a3a8b4", accent, .25)

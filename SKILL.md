@@ -8,15 +8,17 @@ agent: general-purpose
 
 # Repo README with a story hero and terminal demo
 
-Produce a README that shows a stranger what the project is, how to use it and how to deploy it, with an animated hero that explains the project as a small game. The hero is generated from a `story.json` describing what the repo really does, so it stays accurate and is easy to update.
+Produce a README that shows a stranger what the project is, how to use it and, where supported, how to deploy it, with an animated hero that explains the project as a small game. The hero is generated from a `story.json` describing what the repo really does, so it stays accurate and is easy to update.
 
-Request: $ARGUMENTS
+Use `$ARGUMENTS` when the host expands it. Otherwise take the repository path, approval and requested changes from the user's message. Treat unexpanded placeholders as absent.
 
-Paths below are relative to this skill's folder, `${CLAUDE_SKILL_DIR}`. Run scripts by absolute path.
+In Claude Code, use `${CLAUDE_SKILL_DIR}` when supplied. In Codex or another agent, use the directory containing this local `SKILL.md`. The `context: fork` and `agent` fields are Claude Code hints. Hosts that ignore them can perform the same two passes in the current session.
+
+Resolve the target repository before changing directories. Resolve `references/` and `scripts/` against the skill directory and run scripts by absolute path. A raw URL supplies instructions only. If the local bundle is missing, request a complete checkout of the same revision before running scripts. Never assume the target repository contains the skill.
 
 ## Which pass is this?
 
-This skill runs in its own context: you cannot see the conversation or ask the user anything midway. Your final message is all that gets back. So the work is split in two.
+Keep the two passes separate even when the host preserves conversation history. In a fork, return questions with the plan.
 
 - **Plan pass**, the default: do steps 1-3, write nothing inside the repo, and return the plan. With no path given, use the repo in the current directory. If there is none, say so and stop.
 - **Build pass**, only when the request starts with `approved` and names a plan file: read that plan, apply any changes given after the path, then do steps 4-6. If the plan file is missing, do a plan pass instead.
@@ -31,6 +33,13 @@ Existing READMEs go stale and readers trust pictures, so the code decides what t
 
 Work from tracked files (`git ls-files`). Never read real environment or secrets files, and never copy secret values, internal hostnames or customer names into the README or a visual. The example environment file is enough.
 
+Before choosing sections, record these checks in the plan and verify them again at build time.
+
+- Check visibility with authorized repository metadata or the owner's confirmation. Record public, private, internal or unknown. A remote URL and a public checkout alone do not establish permission to invite contributions.
+- Read the tracked project licence and contribution policy, if present. Verify that they cover this project. Omit unsupported licence claims and badges, including MIT. Public visibility alone does not establish an open-source licence. For private, proprietary, internal or uncertain projects, use only explicit contribution instructions and thank readers without inviting pull requests.
+- Find a tracked production deployment workflow, configuration or documented procedure. Confirm the commands and target. Omit Deploy if only local development steps exist. Apply the same evidence rule to backups and updates.
+- Flag existing unsupported claims for review in the plan. Keep private metadata and internal addresses out of published text.
+
 ## 2. Write the plan
 
 Save it as `plan.md` in a new temp folder (`mktemp -d`), with the draft `story.json` and any `demo.json` beside it. Include:
@@ -38,7 +47,7 @@ Save it as `plan.md` in a new temp folder (`mktemp -d`), with the draft `story.j
 - the one-sentence pitch
 - the README sections you will write, and which existing content is kept, moved or dropped
 - the story: what travels, each level with its problem and source file, and the finale cards
-- the look: which product screen, which colours, and where the colours come from
+- the look, including the screen, style, characters, speed and source of the colours
 - the terminal demo, if any: the commands shown, and where each piece of output was recorded
 - the files that will be written: `README.md` and `assets/readme/*`
 - facts the build pass needs, each with the file that proves it: requirements, versions, commands, settings, ports, deploy steps, and for each environment variable how its value is made or obtained
@@ -48,7 +57,7 @@ An existing README is the user's work, so carry its facts over and never drop co
 
 ## 3. Write the story and the demo
 
-Read `references/story.md` for the format and how to find a story. A robot, a fox and a drone carry one thing the project handles through several levels, and each level is a real problem that the code solves.
+Read `references/story.md` for the format and how to find a story. Choose the style, characters and speed from the story reference. The default robot, fox and drone carry one thing the project handles through several levels, and each level is a real problem that the code solves.
 
 A diagram informs, but a story makes a visitor stop and watch. It only works if it is true, so every level names the file that solves its problem. If the project has fewer than two such problems, skip the hero and say so in the plan.
 
@@ -70,7 +79,7 @@ python3 scripts/check.py <repo>/assets/readme/hero.svg --sheet sheet.png   # and
 
 Put the contact sheet in a temp folder, not the repo. **Open it and look at it.** The checker finds clipped, overlapping and low-contrast text, but not an ugly or misleading picture.
 
-If Playwright or a browser is missing, do not install it: stop and report what is needed, so the user can decide.
+When Playwright or Chromium is unavailable, run the SVG checks with `--static` instead of `--sheet sheet.png`. Continue if structural checks pass, and report the skipped layout, reduced-motion and contact sheet review. Never install dependencies automatically or claim a visual pass from a static check.
 
 ## 5. Write the README
 
@@ -83,12 +92,12 @@ Read `references/readme.md` first. It says which sections each kind of project n
 5. How to use, by task
 6. Configuration: every setting, with how to generate each secret and where to get each API key
 7. How it works
-8. Deploy, then backup and update
+8. Deploy, backup and update only where supported by the evidence above
 9. Troubleshooting
-10. Develop and test, layout, contributing, licence
-11. A centred thank-you to readers and contributors, always last
+10. Develop and test, layout, then contributing and licence when verified
+11. A centred thank-you to readers, always last. Include contributors only for confirmed public open-source projects
 
-Someone who has never seen the project should be able to install, use and deploy it from the README alone. Badges only for things that exist: a CI workflow, a licence file, a published package.
+Someone who has never seen the project should be able to install and use it from the README alone, and deploy it when supported. Badges only for things that exist: a CI workflow, a licence file, a published package.
 
 Hero and header markup. Keep the blank lines inside the `div`, because GitHub needs them to read the Markdown:
 

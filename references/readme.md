@@ -13,13 +13,13 @@ A reader arrives with one question at a time: what is this, can I try it, how do
 | How to use | yes | yes | yes |
 | Configuration | yes | if any | if any |
 | How it works | yes | short | short |
-| Deploy | yes | - | - |
-| Backup and update | if it stores data | - | Update |
+| Deploy | if a production procedure is verified | - | - |
+| Backup and update | if supported by documented procedures | - | Update |
 | Develop and test | yes | yes | yes |
 | Troubleshooting | yes | if known | yes |
 | Project layout | yes | if large | if large |
-| Contributing | if public and open source, or the file exists | same | same |
-| Licence | if the file exists | same | same |
+| Contributing | if confirmed public and open source, or a tracked policy applies | same | same |
+| Licence | if a tracked project licence applies | same | same |
 | Thank you | yes | yes | yes |
 
 Leave out a section with nothing true to say. If something readers clearly need is missing from the repo, such as deploy steps, say so in the plan instead of inventing it.
@@ -62,7 +62,7 @@ Leave out a section with nothing true to say. If something readers clearly need 
 
 **How it works.** The main flow in 4-7 numbered steps. Cover every level of the hero, since images cannot be searched or read aloud.
 
-**Deploy.** Written for someone doing it for the first time.
+**Deploy.** Include this section only when a tracked workflow, production configuration or deployment guide identifies a supported route to production. Local Compose setup, a Dockerfile or a test workflow alone is insufficient. Check that the commands match the current entry point. Describe only verified steps for a first deployment.
 1. What is needed: server size, domain, open ports, accounts.
 2. Steps from an empty server to a working address, in order.
 3. How to check it worked: a health address, a status command.
@@ -76,7 +76,9 @@ Find these in compose files, Dockerfiles, CI workflows, Procfile, Capfile, `fly.
 
 **Troubleshooting.** A table: what you see, what to check. Take problems from the docs, error messages in the code and closed issues. Do not guess.
 
-**Contributing.** Short: how to report a bug or suggest an idea, how to send a change, and a thank-you to people who do. Link to the contributing file if there is one, and to the real issues page if the project has one. Do not invent rules or a review process. A private or closed project gets this section only if it has a contributing file.
+**Visibility and licence.** Confirm visibility through authorized host metadata or the owner. If unavailable, record unknown in the plan. Check the contents and scope of tracked licence files, including LICENCE, LICENSE and COPYING variants. Ignore licences for vendored packages. Link the actual project file. If it is missing, omit the licence section and badge. Never assume MIT. Flag conflicting terms in the plan and omit unverified claims.
+
+**Contributing.** For confirmed public open-source projects, explain how to report a bug, suggest an idea or send a change. Thank people who contribute. Link to the contributing file if there is one, and to the real issues page if the project has one. Do not invent rules or a review process. For private, internal, proprietary or uncertain projects, include only instructions explicitly allowed by a tracked contribution policy. Omit the section when no such policy exists.
 
 **Thank you.** The last thing on the page, after the licence, centred and without a heading. One or two sentences:
 
@@ -88,12 +90,12 @@ Find these in compose files, Dockerfiles, CI workflows, Procfile, Capfile, `fly.
 </div>
 ```
 
-- For a private or closed project, thank the reader only, and do not invite pull requests.
+- Unless public visibility and open-source terms are both confirmed, thank the reader only, and do not invite pull requests.
 - Name a contributor or a project only if git history or a file in the repo proves the contribution. Never publish email addresses from git history.
 
 ## When docs already exist
 
-The README gives the short version of each task and links to the full guide. Copying whole guides makes two versions that drift apart. Someone should still be able to install, use and deploy from the README alone in the normal case.
+The README gives the short version of each task and links to the full guide. Copying whole guides makes two versions that drift apart. Someone should still be able to install and use the project from the README, with deployment instructions where verified.
 
 ## Style
 

@@ -6,7 +6,7 @@
 
 # repo-readme
 
-**A Claude Code skill that writes a complete README from your code, with an animated pixel-art story that looks like your product and, for tools people type, a terminal demo.**
+**A skill for Claude Code, Codex and other coding agents that writes a complete README from your code, with an animated pixel-art story that looks like your product and, for tools people type, a terminal demo.**
 
 [What it does](#what-it-does) · [See it in action](#see-it-in-action) · [Quick start](#quick-start) · [How to use](#how-to-use) · [Configuration](#configuration) · [How it works](#how-it-works) · [Update and uninstall](#update-and-uninstall) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing)
 
@@ -16,13 +16,14 @@
 
 ## What it does
 
-- **Explains your project to a stranger.** The README covers what it does, how to install, use, configure, deploy and update it, and what to do when it breaks.
-- **Starts from the code.** Claude reads the manifests, entry points, routes and compose file. If your old README disagrees with the code, it tells you.
+- **Explains your project to a stranger.** The README covers what it does, how to install, use, configure and update it, and what to do when it breaks.
+- **Starts from the code.** The agent reads the manifests, entry points, routes and compose file. If your old README disagrees with the code, it tells you.
+- **Checks what applies.** Deployment steps need a verified production procedure. Licence badges need a tracked project licence. The skill checks visibility and contribution rules before inviting contributions. When visibility is unknown, it follows only explicit contribution guidance.
 - **Shows a story.** The hero is a small game about real problems your code solves. Each level names the file that solves its problem.
 - **Looks like your product.** Beside the game stands a phone chat, a call, a browser, an editor, a terminal or API requests, in your project's colours. A WhatsApp agent gets a green chat.
 - **Shows the commands.** Plugins, skills and command-line tools also get an animated terminal demo.
-- **Explains each setting.** For every required environment variable, the skill tells Claude to say how to generate it or where to get it.
-- **Opens and closes well.** The name, pitch and links are centred under the hero. The page ends with a thank-you to readers and, for open-source projects, contributors.
+- **Explains each setting.** For every required environment variable, the skill tells the agent to say how to generate it or where to get it.
+- **Opens and closes well.** The name, pitch and links are centred under the hero. The page ends with a thank-you to readers and, for confirmed public open-source projects, contributors.
 - **Asks first.** You see a plan before anything is written to your repo. Committing and pushing are left to you.
 
 Both animations are SVG files that play inside GitHub. Readers who prefer reduced motion see the final scene without movement.
@@ -62,9 +63,15 @@ If your project has its own brand colours, those come first. Chats, calls, pages
 
 **You need**
 
-- [Claude Code](https://code.claude.com/docs/en/overview) and git
-- Python 3.9 or later
-- Playwright for Python, with Chromium or Google Chrome. It is used only to check the SVGs
+- Git and a coding agent that can read local files and run Python
+- Python 3.8 or later for the builders and static checks
+- Optional Playwright for Python with Chromium or Google Chrome for layout checks and contact sheets. Use a Python version supported by your Playwright release.
+
+**Codex and other agents**
+
+Use a complete checkout of this skill. Give the agent the local path to [SKILL.md](SKILL.md) and the target repository, for example “Follow /path/to/repo-readme/SKILL.md and plan a README for /path/to/project.” After reviewing the plan, send `approved /path/to/plan.md`. A raw GitHub URL alone lacks the local scripts and references. Claude Code supplies the slash command and forked context. Other agents can run both passes in the same conversation.
+
+**[Claude Code](https://code.claude.com/docs/en/overview)**
 
 1. Install the skill for all your projects:
 
@@ -74,7 +81,7 @@ If your project has its own brand colours, those come first. Chats, calls, pages
 
    To install it for one project only, clone it into `.claude/skills/repo-readme` inside that project.
 
-2. Install the browser used by the checks, if you do not have it:
+2. For visual checks, optionally install Playwright and its browser:
 
    ```sh
    python3 -m pip install playwright
@@ -119,12 +126,17 @@ python3 scripts/build_terminal.py ~/my-project/assets/readme/demo.json ~/my-proj
 
 Each command prints the file, its size and the length of the loop. The formats are described in [references/story.md](references/story.md) and [references/terminal.md](references/terminal.md).
 
-### Change the colours or the screen
+### Change the animation, colours or screen
 
-In the plan, ask for what you want, for example "use our brand orange" or "show a phone chat". Later, edit `theme` in `story.json` and rebuild the hero with the command above:
+In the plan, ask for what you want, for example "use our brand orange" or "show a phone chat". You can also merge these fields into `story.json`, update the alt text and rebuild the hero with the command above.
 
 ```json
-"theme": { "preset": "whatsapp" }
+{
+  "style": "space",
+  "characters": "astronauts",
+  "speed": "slow",
+  "theme": { "preset": "web" }
+}
 ```
 
 Changing `screen.type` also means rewriting the `screen` events of each level, because each screen shows different things. [references/story.md](references/story.md) lists them.
@@ -141,10 +153,11 @@ This prints a draft `demo.json` with the commands and skills found in files trac
 
 ```sh
 python3 scripts/check.py ~/my-project/README.md
+python3 scripts/check.py ~/my-project/assets/readme/hero.svg --static
 python3 scripts/check.py ~/my-project/assets/readme/hero.svg --sheet /tmp/hero.png
 ```
 
-A clean file ends with `0 problem(s)`. `--sheet` saves a picture of several moments in the animation. Open it, because the check cannot tell whether a picture is ugly or misleading.
+A clean file ends with `0 problem(s)`. For SVGs, `--static` checks XML, the SVG root, integer dimensions, any viewBox and script elements. Without flags, the checker also tests layout and reduced motion when a browser is available. If Playwright or Chromium is missing, it reports the skipped checks. `--sheet` requires both and fails if either is unavailable. `--sheet` saves a picture of several moments in the animation. Open it, because the check cannot tell whether a picture is ugly or misleading.
 
 ## Configuration
 
@@ -152,6 +165,9 @@ The skill has no environment variables, keys or accounts of its own. You can set
 
 | File | Setting | What it changes | Default |
 |---|---|---|---|
+| `story.json` | `style` | City towers (`pixel`), planets and meteors (`space`) or pulsing traces (`circuit`) | `pixel` |
+| `story.json` | `characters` | `robots`, `astronauts` or `woodland` | `robots` |
+| `story.json` | `speed` | `slow` (25% longer), `normal` or `fast` (25% shorter) | `normal` |
 | `story.json` | `screen.type` | The product screen: `chat`, `call`, `browser`, `editor`, `terminal` or `api` | none, a scoreboard instead |
 | both | `theme.preset` | Ready-made colours: `whatsapp`, `telegram`, `voice`, `web`, `code`, `terminal` or `api` | none |
 | both | `theme.accent` | Highlight colour, as six-digit hex | `#ffb454` |
@@ -165,9 +181,9 @@ A story has 2 to 6 levels and 2 to 6 final cards, or up to 4 cards beside a brow
 
 ## How it works
 
-1. **Plan pass.** Claude reads your repo in a separate context and saves a plan in a temporary folder. It writes nothing in your repo.
+1. **Plan pass.** The agent reads your repo and saves a plan in a temporary folder. It writes nothing in your repo.
 2. **Your decision.** You approve the plan or ask for changes.
-3. **Build pass.** Claude builds the SVGs, writes the README and runs the checks.
+3. **Build pass.** The agent builds the SVGs, writes the README and runs the checks.
 
 The levels in the hero are guards in the scripts:
 
@@ -177,13 +193,13 @@ The levels in the hero are guards in the scripts:
 | 2. Live links | Links to missing files or headings | [check.py](scripts/check.py) reports them | External links are not checked |
 | 3. Explain keys | The compose file needs a variable the README never mentions | [check.py](scripts/check.py) reports it | Covers only variables written as `${NAME:?...}` or `${NAME?...}`, and only checks that the name appears |
 | 4. Find a browser | Playwright's own browser does not start | [common.py](scripts/common.py) tries cached Chromium builds, then Google Chrome | It does not install a browser |
-| 5. Clear picture | Text overlaps, is cut off or is hard to read | [check.py](scripts/check.py) tests 48 moments of the loop, and the reduced-motion view | It does not judge the design |
+| 5. Clear picture | Text overlaps, is cut off or is hard to read | [check.py](scripts/check.py) tests 48 moments of the loop, and the reduced-motion view | Requires a browser and does not judge the design |
 
-The result is a README with a story hero that looks like your product, a centred header, a terminal demo if people type commands, setup and deploy steps taken from your code, checked local links and a closing thank-you.
+The result is a README with a story hero that looks like your product, a centred header, a terminal demo if people type commands, setup and any verified deployment steps, checked local links and a closing thank-you.
 
 ## Update and uninstall
 
-Update a personal install:
+Update a personal Claude Code install:
 
 ```sh
 git -C ~/.claude/skills/repo-readme pull
@@ -203,8 +219,7 @@ rm -rf ~/.claude/skills/repo-readme
 | `/repo-readme` is not in the menu | Check that `~/.claude/skills/repo-readme/SKILL.md` exists, then type `/reload-skills` |
 | You approved, but got another plan | The build pass needs `approved` and the path to a plan file that still exists. Temporary folders can be cleared, so approve the new plan |
 | `No module named 'playwright'` | Run step 2 of the [quick start](#quick-start) |
-| `No usable Chromium` | Run `python3 -m playwright install chromium`, or install Google Chrome |
-| `TypeError: unsupported operand type(s) for \|` | Your Python is older than 3.9 |
+| `Static SVG checks only` | For visual checks, omit `--static` and ensure Playwright and Chromium or Chrome are available |
 | `output needs screen.recorded_from` | Name the real run the output was copied from, or use `note` for your own words |
 | `story.json problems` or `demo.json problems` | Fix the fields listed below the message |
 | `remove 'found' once you have chosen what to show` | Delete the `found` list from `demo.json` |

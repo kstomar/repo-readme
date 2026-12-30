@@ -62,6 +62,88 @@ LEGS = {
     "fox": ("...ff.ff...ff.ff..\n..ff...ff.ff...ff.", ".....fff...fff....\n......ff...ff....."),
     "drone": ("SSSSS.SSSSS", "..SSS.SSS.."),
 }
+# Each trio fills the same zap, stomp and scan roles, in that order.
+CREWS = {
+    "robots": (ROBOT, FOX, DRONE),
+    "astronauts": ("""
+....WWWWWW....
+..WWWWWWWWWW..
+.WWKKKKKKKKWW.
+.WKKEOOOOOOKW.
+.WKEOOOOOOOKW.
+.WKOOOOOOOOKW.
+.WKKKKKKKKKKW.
+..WWWWWWWWWW..
+.SSBBBBBBBBSS.
+BWWWWWWWWWWWWB
+BWWWTTRRWWWWWB
+BWWWWWWWWWWWWB
+.SWSSSSSSSSWS.
+..WWWWWWWWWW..""", """
+.....SSSS.......
+....SKEEKS......
+....SKKKKS......
+.....SSSS.......
+.WWWWWWWWWWWWW..
+.SSOSSSSSSSSOS..
+..BBBBBBBBBB....
+..KKK....KKK....
+..KSK....KSK....""", """
+.....Y.....
+.....S.....
+TTT.WWW.TTT
+TET.WKW.TET
+TTTSWKWSTTT
+TET.WWW.TET
+TTT..S..TTT"""),
+    "woodland": ("""
+....ff....ff....
+...fCCffffCCf...
+...fFCCCCCCFf...
+..fFCCFCCFCCFf..
+..fCCKKCCKKCCf..
+..fCCKKCCKKCCf..
+..fFCCCKKCCCFf..
+...ffCCCCCCff...
+....TTTTTTTT....
+...fFTTCCTTFf...
+..fFFCCCCCCFFf..
+..fffCCCCCCfff..
+....fCCCCCCf....
+....ffffffff....""", """
+.........WW..WW...
+.........Wm..Wm...
+.........Wm..Wm...
+.........WW..WW...
+....WWWWWWWWWWWW..
+.W.WWWWWWWWWWKWWM.
+.WWWWWWWWWWWWWWW..
+..WWWWWWWWWWWW....
+...SSSWWWWWSSS....""", """
+.F.......F.
+.FFF...FFF.
+.FWWFFFWWF.
+FFWKWCWKWFF
+.FWWWYWWWF.
+.FFCCCCCFF.
+...FFfFF..."""),
+}
+GAITS = {
+    "robots": LEGS,
+    "astronauts": {
+        "robot": ("..SSS....SSS..\n.WWWW....WWWW.", "....SSS.SSS...\n...WWWW.WWWW.."),
+        "fox": ("..KKK....KKK....\n...K......K.....", "..KSK....KSK....\n...K......K....."),
+        "drone": (".....S.....", ".....S....."),
+    },
+    "woodland": {
+        "robot": ("....fff..fff....\n...ffff..ffff...", ".....ffffff.....\n.....fff.fff...."),
+        "fox": ("...WWW......WW....\n..WWWW......WWW...", ".....WWW..WW......\n......WW..WWW....."),
+        "drone": ("FF.......FF", "..........."),
+    },
+}
+STYLES = ("pixel", "space", "circuit")
+SPEEDS = {"slow": 1.25, "normal": 1, "fast": .75}
+
 ENEMIES = {
     "impostor": (5, """
 ....pppp....
@@ -161,7 +243,8 @@ def rect(x, y, w, h, fill, extra=""):
 class Timeline:
     """Collects CSS keyframes. With animation off, every element rests as it looks at time `still`."""
 
-    def __init__(self, total, still):
+    def __init__(self, total, still, duration_scale=1):
+        self.duration = total * duration_scale
         self.total, self.still, self.css = total, still, []
 
     def wrap(self, content, prop, frames, ease="linear"):
@@ -171,7 +254,7 @@ class Timeline:
         steps = [(0, frames[0][1]), *frames, (self.total, frames[-1][1])]
         body = "".join(f"{min(max(t / self.total * 100, 0), 100):.3f}%{{{prop}:{value(v)}}}" for t, v in steps)
         rest = [v for t, v in steps if t <= self.still][-1]
-        self.css.append(f"@keyframes {name}{{{body}}}.{name}{{{prop}:{value(rest)};animation:{name} {self.total:g}s {ease} infinite}}")
+        self.css.append(f"@keyframes {name}{{{body}}}.{name}{{{prop}:{value(rest)};animation:{name} {self.duration:g}s {ease} infinite}}")
         return f'<g class="{name}">{content}</g>'
 
     def show(self, content, start, end, fade=.12):
@@ -190,6 +273,9 @@ class Timeline:
 def validate(story):
     needs = ("name", "hint", "obstacle", "problem", "move", "fix", "source", "status") + (() if story.get("screen") else ("panel",))
     problems = theme_problems(story.get("theme", {})) + screen_problems(story)
+    for key, choices in (("style", STYLES), ("characters", CREWS), ("speed", SPEEDS)):
+        if key in story and (not isinstance(story[key], str) or story[key] not in choices):
+            problems.append(f"{key}: choose one of {', '.join(choices)}")
     problems += [f"missing '{k}'" for k in ("title", "tagline", "alt", "score", "levels", "finale") if not story.get(k)]
     problems += [f"score: missing '{k}'" for k in ("label", "start") if not story.get("score", {}).get(k)]
     if not 2 <= len(story.get("levels", [])) <= 6:
@@ -207,6 +293,51 @@ def validate(story):
         sys.exit("story.json problems:\n  " + "\n  ".join(problems))
 
 
+def backdrop(style, theme, dice, width, time):
+    accent, trace = theme["accent"], theme["window"]
+    if style == "space":
+        planets = []
+        for i, x in enumerate(range(180, int(width), 360)):
+            y, radius = (179, 34) if i % 2 == 0 else (212, 55)
+            ring = f'<ellipse rx="{radius * 1.55}" ry="{radius * .25}" fill="none" stroke="{accent}" stroke-width="3"/>'
+            planet = (f'<circle r="{radius}" fill="{trace}"/>'
+                      f'<circle cx="{-radius * .2}" cy="{-radius * .2}" r="{radius * .72}" fill="{theme["building"]}"/>')
+            planets.append(f'<g transform="translate({x} {y}) rotate(-22)" opacity=".65">{planet}{ring}</g>')
+        for i in range(8):
+            start = i * time.total / 8
+            x = dice.randrange(250, int(width))
+            trail = f'<path d="M0 0l86 -35 -83 39Z" fill="{theme["star"]}"/>'
+            planets.append(time.wrap(trail, "transform", [(start, (x, -10)), (start + 1.5, (x - 1200, 490))]))
+        return "".join(planets)
+    if style == "circuit":
+        tracks = []
+        for x in range(-24, int(width), 192):
+            for row in range(4):
+                y = 152 + row * 46
+                bend = 1 if row % 2 else -1
+                points = [(x, y), (x + 52, y), (x + 92, y + 20 * bend), (x + 160, y + 20 * bend)]
+                path = " ".join(f"{a},{b}" for a, b in points)
+                tracks.append(f'<polyline points="{path}" stroke="{trace}" stroke-width="3" fill="none"/>')
+                for a, b in (points[0], points[-1]):
+                    tracks.append(f'<circle cx="{a}" cy="{b}" r="5" stroke="{trace}" stroke-width="3" fill="{theme["background"]}"/>')
+                if row == (x // 192) % 4:
+                    pulse = rect(-3, -3, 6, 6, accent)
+                    frames = [(time.total * (cycle + j / 3) / 8, point)
+                              for cycle in range(8) for j, point in enumerate(points if cycle % 2 == 0 else points[::-1])]
+                    tracks.append(time.wrap(pulse, "transform", frames))
+        return "".join(tracks)
+
+    towers, x = [], -20
+    while x < width:
+        wide, high = dice.choice((54, 70, 92)), dice.randint(60, 170)
+        towers.append(rect(x, GROUND - high, wide, H, theme["building"]))
+        towers += [rect(wx, wy, 6, 6, dice.choice((theme["window"], theme["window"], GOLD)), 'fill-opacity=".55"') for wx in range(x + 10, x + wide - 10, 16)
+                   for wy in range(GROUND - high + 12, GROUND, 20) if dice.random() < .42]
+        x += wide + dice.choice((6, 18, 40))
+
+    return "".join(towers)
+
+
 def build(story):
     validate(story)
     theme, screen = palette(story.get("theme", {})), story.get("screen")
@@ -218,7 +349,9 @@ def build(story):
     last_walk = WALK * (LEVEL + 180) / LEVEL
     done = holds[-1] + HOLD + last_walk  # everyone is on the podium
     total = done + FINALE
-    time = Timeline(total, done + 3.4)
+    style = story.get("style", "pixel")
+    characters = story.get("characters", "robots")
+    time = Timeline(total, done + 3.4, SPEEDS[story.get("speed", "normal")])
     ground = [GROUND - i * RISE for i in range(n + 1)]
     walks = [(0, START - .1)] + [(h + HOLD, h + HOLD + WALK) for h in holds[:-1]] + [(holds[-1] + HOLD, done)]
     podium = n * LEVEL + 330
@@ -356,7 +489,7 @@ def build(story):
     # Crew. Each member hops up every step it reaches, and one of them does the work on each level.
     def member(name, art, size, screen_x, hover=0):
         offset = 2 * size if name != "drone" else 0
-        feet = [sprite(legs, size) for legs in LEGS[name]]
+        feet = [sprite(legs, size) for legs in GAITS[characters][name]]
         shift = f"translate(0 {-len(art.strip(chr(10)).split(chr(10))) * size})"
         legs = f'<g transform="{shift}">{{}}</g>' if name == "drone" else "{}"
         running = f'<g class="f1">{legs.format(feet[0])}</g><g class="f2">{legs.format(feet[1])}</g>'
@@ -392,20 +525,17 @@ def build(story):
         figure = time.wrap(figure, "transform", steps)
         return f'<g transform="translate({screen_x} {GROUND - hover})">{figure}</g>'
 
-    crew = member("drone", DRONE, 4, DRONE_X, 96) + member("fox", FOX, 4, FOX_X) + member("robot", ROBOT, 4, ROBOT_X)
+    lead, runner, flyer = CREWS[characters]
+    crew = member("drone", flyer, 4, DRONE_X, 96) + member("fox", runner, 4, FOX_X) + member("robot", lead, 4, ROBOT_X)
     crew = time.wrap(crew, "transform", [(0, (-400, 0)), (START - .1, (0, 0))])
 
     camera = [(0, (0, 0))] + [f for i in range(n) for f in ((holds[i], (-i * LEVEL, 0)), (holds[i] + HOLD, (-i * LEVEL, 0)))] + [(done, (-(n * LEVEL + 180), 0))]
     far = [(t, (x * .22, 0)) for t, (x, _) in camera]
     sky = "".join(f'<rect class="star" style="animation-delay:-{dice.uniform(0, 4):.1f}s" x="{dice.randint(0, W)}" y="{dice.randint(0, 270)}" width="{s}" height="{s}" fill="{theme["star"]}"/>'
                   for s in (dice.choice((2, 2, 3)) for _ in range(60)))
-    towers, x = [], -20
-    while x < W + (n + 1) * LEVEL * .22 + 60:
-        wide, high = dice.choice((54, 70, 92)), dice.randint(60, 170)
-        towers.append(rect(x, GROUND - high, wide, H, theme["building"]))
-        towers += [rect(wx, wy, 6, 6, dice.choice((theme["window"], theme["window"], GOLD)), 'fill-opacity=".55"') for wx in range(x + 10, x + wide - 10, 16)
-                   for wy in range(GROUND - high + 12, GROUND, 20) if dice.random() < .42]
-        x += wide + dice.choice((6, 18, 40))
+    scenery = backdrop(style, theme, dice, W + (n + 1) * LEVEL * .22 + 60, time)
+    if style == "circuit":
+        sky = ""
 
     # Scoreboard
     score = story["score"]
@@ -429,7 +559,7 @@ def build(story):
              + words(story["tagline"], 42, 114, 17, theme["soft"], 600))
     curtain = time.wrap(rect(0, 0, W, H, theme["background"]), "opacity", [(0, 1), (.35, 0), (total - .4, 0), (total, 1)])
     # Every animation has to exist before the stylesheet is written below.
-    towers, world = time.wrap("".join(towers), "transform", far), time.wrap("".join(world), "transform", camera)
+    scenery, world = time.wrap(scenery, "transform", far), time.wrap("".join(world), "transform", camera)
     alt = escape(story["alt"], quote=True)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{alt}"><title>{alt}</title>
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{theme["background"]}"/><stop offset="1" stop-color="{theme["sky"]}"/></linearGradient>
@@ -446,11 +576,11 @@ rect,path{{shape-rendering:crispEdges}}text{{font-family:{SANS}}}.mono{{font-fam
 {"".join(time.css)}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.confetti{{display:none}}}}</style></defs>
 <g clip-path="url(#frame)"><rect width="{W}" height="{H}" fill="url(#sky)"/>{sky}
-{towers}
+{scenery}
 <g data-moves="1">{world}</g>
 {crew}
 {device}{title}<g data-moves="1">{"".join(hud)}</g>{curtain}</g></svg>
-""", total
+""", time.duration
 
 
 if __name__ == "__main__":

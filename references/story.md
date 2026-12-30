@@ -1,6 +1,6 @@
 # story.json
 
-The hero: a pixel-art side-scroller about 30 seconds long. A robot, a fox and a drone carry one thing the project handles (a message, an order, a file) through 2 to 6 levels, ideally 4 or 5. Each level is a real problem that the code solves.
+The hero: a pixel-art side-scroller about 30 seconds long. By default, a robot, a fox and a drone carry one thing the project handles (a message, an order, a file) through 2 to 6 levels, ideally 4 or 5. Each level is a real problem that the code solves.
 
 ## Find the story first
 
@@ -18,6 +18,9 @@ A level needs a real guard in the code, with the file that contains it as `sourc
   "title": "repo-name",
   "tagline": "What it does. In a few words.",
   "alt": "The whole story in two sentences, for screen readers",
+  "style": "space",
+  "characters": "astronauts",
+  "speed": "normal",
   "theme": { "preset": "web" },
   "screen": { "type": "browser", "title": "Orders", "url": "example.com/orders", "start": [{ "row": "Order 1042", "status": "Unpaid", "tone": "bad" }] },
   "score": { "label": "Your order", "start": "Unpaid" },
@@ -69,6 +72,18 @@ A terminal looks like a recording, so `output` needs `screen.recorded_from`, nam
 
 If no screen fits, leave `screen` out and give each level a `panel` instead: `{ "title": "payments", "before": "✗ charged twice", "after": "✓ charged once" }`. A large scoreboard then takes the place of the screen.
 
+## Animation and crew
+
+Choose these optional top-level fields independently. Keep the alt text and README description consistent with the chosen crew. All combinations retain the level actions and the still finale for reduced motion.
+
+| Field | Default | Options |
+|---|---|---|
+| `style` | `pixel` | `pixel` scrolls past city towers, `space` adds planets and shooting stars, `circuit` sends pulses along board traces |
+| `characters` | `robots` | `robots` uses a robot, fox and drone. `astronauts` uses an astronaut, rover and satellite. `woodland` uses a bear, rabbit and owl |
+| `speed` | `normal` | `slow` extends the story by 25%, `normal` keeps the original timing, `fast` shortens it by 25% |
+
+The first character fires bolts, the second jumps, and the third scans and opens gates. The theme controls colours separately from these settings.
+
 ## Theme: use the project's colours
 
 Two colours, `accent` and `background`, decide the whole scene: sky, buildings, ground, panels and screen. Choose them in this order:
@@ -90,8 +105,8 @@ Use a platform's colours, not its logo, and do not suggest that the project is o
 | `bug` | Wrong output, invalid data | `zap` |
 | `storm` | The hardest problem. Save it for the last level | `zap` |
 | `gap` | Something that would get lost. The crew builds a bridge | not needed |
-| `gate` | Something locked: permissions, rate limits. The drone opens it | not needed |
+| `gate` | Something locked: permissions, rate limits. The flying character opens it | not needed |
 
-Actions: `scan` is the drone's beam, `stomp` is the fox's jump, `zap` is the robot's bolts. Vary them so every crew member gets a turn.
+Use `scan` for the beam, `stomp` for the jump and `zap` for bolts. Vary them so every crew member gets a turn.
 
 Do not put invented numbers on the scoreboard or cards.

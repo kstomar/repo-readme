@@ -24,7 +24,9 @@ INK = {"text": "#e8eaf6", "dim": "#868dac", "name": "#8ec7ff", "good": "#5ad19a"
 def scan(repo):
     """Commands and skills a user can type, with descriptions copied from their own files."""
     repo = Path(repo).resolve()
-    files = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()
+    listing = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"], capture_output=True, text=True, check=True)
+    files = listing.stdout.split("\0")[:-1]
+    tracked = set(files)
 
     def field(text, name):
         found = re.search(rf"^{name}:[ \t]*(.*(?:\n[ \t]+\S.*)*)", text, re.M)
@@ -35,7 +37,7 @@ def scan(repo):
     def owner(path):
         for folder in path.parents:
             manifest = folder / ".claude-plugin/plugin.json"
-            if manifest.is_file():
+            if manifest.relative_to(repo).as_posix() in tracked and manifest.is_file():
                 return json.loads(manifest.read_text()).get("name", "") + ":"
             if folder == repo:
                 return ""
@@ -48,7 +50,10 @@ def scan(repo):
         if not (is_skill or path.suffix == ".md" and path.parent.name == "commands") or not path.is_file():
             continue
         head = re.match(r"---\n(.*?)\n---", path.read_text(errors="replace"), re.S)
-        if not head or field(head[1], "user-invocable") == "false":
+        if not head:
+            continue
+        invocable = field(head[1], "user-invocable")
+        if re.fullmatch(r"""(?:false|'false'|"false")(?:\s+#.*)?""", invocable, re.I):
             continue
         label = (field(head[1], "name") or path.parent.name if is_skill else path.stem)
         entries.append({"name": "/" + owner(path) + label, "arguments": field(head[1], "argument-hint"), "description": field(head[1], "description"), "source": name})
